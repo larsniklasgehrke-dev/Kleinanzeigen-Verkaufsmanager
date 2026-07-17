@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kleinanzeigen-Verkaufsmanager</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Offline-Verkaufsmanager</p>
+        <h1>Kleinanzeigen-Verkaufsmanager</h1>
+      </div>
+      <div class="topbar-actions">
+        <button class="ghost-button" id="backupButton" type="button">Sicherungskopie</button>
+        <button class="primary-button" id="newItemButton" type="button">Artikel anlegen</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="dashboard-grid" aria-label="Dashboard">
+        <article class="metric-card">
+          <span>Aktive Anzeigen</span>
+          <strong id="metricActiveCount">0</strong>
+        </article>
+        <article class="metric-card">
+          <span>Wert aktiver Anzeigen</span>
+          <strong id="metricActiveValue">0,00 EUR</strong>
+        </article>
+        <article class="metric-card">
+          <span>Erwarteter Erlös</span>
+          <strong id="metricExpectedRevenue">0,00 EUR</strong>
+          <small>abzgl. 20% Verhandlungsspielraum</small>
+        </article>
+        <article class="metric-card">
+          <span>Verkaufte Artikel</span>
+          <strong id="metricSoldCount">0</strong>
+        </article>
+        <article class="metric-card">
+          <span>Gesamtumsatz</span>
+          <strong id="metricTotalRevenue">0,00 EUR</strong>
+        </article>
+        <article class="metric-card">
+          <span>Durchschnittspreis</span>
+          <strong id="metricAveragePrice">0,00 EUR</strong>
+        </article>
+      </section>
+
+      <section class="workspace-grid">
+        <section class="panel form-panel" aria-labelledby="formTitle">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Artikel</p>
+              <h2 id="formTitle">Neuen Artikel anlegen</h2>
+            </div>
+            <button class="ghost-button compact" id="resetFormButton" type="button">Zurücksetzen</button>
+          </div>
+
+          <form id="itemForm" class="item-form">
+            <input type="hidden" id="itemId">
+            <div class="form-grid">
+              <label>
+                Titel
+                <input id="title" required maxlength="120" autocomplete="off">
+              </label>
+              <label>
+                Kategorie
+                <input id="category" list="categorySuggestions" required maxlength="80" autocomplete="off">
+              </label>
+              <label class="full-span">
+                Beschreibung
+                <textarea id="description" rows="4"></textarea>
+              </label>
+              <label>
+                Ursprünglicher Neupreis
+                <input id="originalPrice" type="number" min="0" step="0.01">
+              </label>
+              <label>
+                Gewünschter Verkaufspreis
+                <input id="askingPrice" type="number" min="0" step="0.01" required>
+              </label>
+              <label>
+                Persönlicher Mindestpreis
+                <input id="minimumPrice" type="number" min="0" step="0.01">
+              </label>
+              <label>
+                Versandkosten
+                <input id="shippingPrice" type="number" min="0" step="0.01">
+              </label>
+              <label>
+                Datum der Veröffentlichung
+                <input id="publishedDate" type="date">
+              </label>
+              <label>
+                Status
+                <select id="status">
+                  <option>Entwurf</option>
+                  <option>Online</option>
+                  <option>Reserviert</option>
+                  <option>Verkauft</option>
+                </select>
+              </label>
+              <label class="full-span">
+                Notizen
+                <textarea id="notes" rows="3"></textarea>
+              </label>
+            </div>
+
+            <fieldset id="soldFields" class="sold-fields">
+              <legend>Verkaufsdaten</legend>
+              <div class="form-grid">
+                <label>
+                  Tatsächlicher Verkaufspreis
+                  <input id="soldPrice" type="number" min="0" step="0.01">
+                </label>
+                <label>
+                  Versandkosten vom Käufer
+                  <input id="buyerShippingPaid" type="number" min="0" step="0.01">
+                </label>
+                <label>
+                  Eigene Versandkosten
+                  <input id="ownShippingCost" type="number" min="0" step="0.01">
+                </label>
+                <label>
+                  Sonstige Kosten
+                  <input id="otherCosts" type="number" min="0" step="0.01">
+                </label>
+                <label>
+                  Verkaufsdatum
+                  <input id="soldDate" type="date">
+                </label>
+                <div class="profit-preview">
+                  <span>Berechneter Erlös</span>
+                  <strong id="profitPreview">0,00 EUR</strong>
+                </div>
+              </div>
+            </fieldset>
+
+            <div class="form-actions">
+              <button class="primary-button" type="submit">Artikel speichern</button>
+              <button class="ghost-button" id="duplicateCurrentButton" type="button">Aktuellen Artikel duplizieren</button>
+            </div>
+          </form>
+          <datalist id="categorySuggestions"></datalist>
+        </section>
+
+        <section class="panel list-panel" aria-labelledby="listTitle">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Bestand</p>
+              <h2 id="listTitle">Artikelliste</h2>
+            </div>
+            <span class="result-count" id="resultCount">0 Artikel</span>
+          </div>
+
+          <div class="controls">
+            <label class="search-field">
+              Suche
+              <input id="searchInput" placeholder="Titel, Beschreibung, Notizen">
+            </label>
+            <label>
+              Status
+              <select id="statusFilter">
+                <option value="">Alle</option>
+                <option>Entwurf</option>
+                <option>Online</option>
+                <option>Reserviert</option>
+                <option>Verkauft</option>
+              </select>
+            </label>
+            <label>
+              Kategorie
+              <select id="categoryFilter">
+                <option value="">Alle</option>
+              </select>
+            </label>
+            <label>
+              Sortierung
+              <select id="sortSelect">
+                <option value="publishedDate-desc">Datum neueste zuerst</option>
+                <option value="publishedDate-asc">Datum älteste zuerst</option>
+                <option value="askingPrice-desc">Preis absteigend</option>
+                <option value="askingPrice-asc">Preis aufsteigend</option>
+                <option value="status-asc">Status</option>
+              </select>
+            </label>
+          </div>
+
+          <div id="itemsList" class="items-list"></div>
+          <div id="emptyState" class="empty-state">
+            <strong>Noch keine Artikel vorhanden.</strong>
+            <span>Lege deinen ersten Artikel an und baue dir Stück für Stück deinen Verkaufsbestand auf.</span>
+          </div>
+        </section>
+      </section>
+
+      <section class="lower-grid">
+        <section class="panel" aria-labelledby="templatesTitle">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Kommunikation</p>
+              <h2 id="templatesTitle">Nachrichtenvorlagen</h2>
+            </div>
+          </div>
+          <div id="templatesGrid" class="templates-grid"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="dataTitle">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Daten</p>
+              <h2 id="dataTitle">Import und Export</h2>
+            </div>
+          </div>
+          <div class="data-actions">
+            <button class="ghost-button" id="exportJsonButton" type="button">JSON exportieren</button>
+            <button class="ghost-button" id="exportCsvButton" type="button">CSV exportieren</button>
+            <label class="file-button">
+              Datei importieren
+              <input id="importFile" type="file" accept=".json,.csv,application/json,text/csv">
+            </label>
+          </div>
+          <p class="data-note">Alle Daten bleiben lokal in diesem Browser. Exportdateien dienen als Sicherung oder zum Umzug auf ein anderes Gerät.</p>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

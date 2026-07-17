@@ -1,0 +1,12 @@
+# Betriebssystem- und Editor-Dateien
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Lokale Vercel-Konfiguration
+.vercel/
+
+# Temporäre Dateien
+*.log
+*.tmp
